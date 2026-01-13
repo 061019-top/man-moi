@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tết Nguyên Đán 2026 - Chu Đình Minh</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Mali:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- 1. CÀI ĐẶT CHUNG --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            /* NỀN DÙNG CHUNG CHO CẢ 2 MÀN HÌNH */
+            background: radial-gradient(circle, #7a0000 0%, #1a0000 100%); /* Đỏ thẫm sang trọng */
+            font-family: 'Mali', cursive;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        /* --- 2. TRANG TRÍ CỐ ĐỊNH (Luôn hiển thị) --- */
+        
+        /* Cành Đào / Hoa Mai (Góc dưới) */
+        .tet-decor-bottom {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 60%;
+            background-image: url('https://png.pngtree.com/png-clipart/20230818/ourmid/pngtree-vietnamese-new-year-apricot-blossom-border-decoration-png-image_9190184.png');
+            background-repeat: no-repeat;
+            background-position: center bottom;
+            background-size: contain;
+            opacity: 0.9;
+            z-index: 1; /* Nằm dưới nội dung chính */
+            pointer-events: none;
+        }
+
+        /* Lồng đèn (Góc trên) */
+        .tet-decor-top {
+            position: absolute; top: -20px; left: 0; width: 100%; height: 250px;
+            background-image: url('https://png.pngtree.com/png-clipart/20220912/original/pngtree-lantern-vietnam-new-year-decoration-png-image_8549323.png');
+            background-repeat: repeat-x;
+            background-size: contain;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* --- 3. MÀN HÌNH ĐẾM NGƯỢC --- */
+        #countdown-section {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 10; /* Nổi lên trên nền */
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .title {
+            color: #ffd700; /* Vàng kim */
+            font-family: 'Dancing Script', cursive;
+            font-size: 5.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 3px 3px 0px #8b0000, 0 0 30px #ffcc00;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+        .timer-container {
+            display: flex; gap: 20px; position: relative;
+        }
+        
+        .time-box {
+            background: rgba(255, 255, 255, 0.95); /* Trắng đục nhẹ */
+            color: #d60000;
+            width: 140px; height: 150px;
+            border-radius: 20px; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            border: 4px solid #ffd700;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3), 0 0 20px rgba(255, 215, 0, 0.6);
+        }
+        .time-val { font-size: 5rem; font-weight: bold; line-height: 1; }
+        .time-label { font-size: 1.1rem; color: #333; font-weight: 700; text-transform: uppercase; margin-top: 5px; }
+
+
+        /* --- 4. MÀN HÌNH PHÁO HOA & CHỮ --- */
+        #celebration-section {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: none; /* Ẩn ban đầu */
+            z-index: 5; /* Nằm dưới decorations một chút để pháo hoa nổ sau cành đào */
+        }
+        
+        canvas { display: block; }
+        
+        #text-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            z-index: 20;
+        }
+
+        .particle-text {
+            font-size: 6.5rem; font-weight: 900; color: transparent; text-transform: uppercase;
+            /* Hiệu ứng hạt lấp lánh */
+            background-image: radial-gradient(circle, #fff 2px, transparent 2.5px);
+            background-size: 5px 5px; background-clip: text; -webkit-background-clip: text;
+            opacity: 0; transform: scale(2); 
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); /* Hiệu ứng nảy (bouncy) */
+            position: absolute; text-align: center; width: 100%; 
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.9));
+        }
+
+        /* Màu chữ phù hợp nền đỏ */
+        .color-mix { background-color: #fff; text-shadow: 0 0 20px #fff; }
+        .color-gold { background-color: #ffd700; filter: drop-shadow(0 0 10px #ff8c00); }
+        .color-cyan { background-color: #00ffff; filter: drop-shadow(0 0 10px #008b8b); }
+        .color-white { background-color: #ffffff; filter: drop-shadow(0 0 10px #ff0000); }
+
+        .particle-text.show { opacity: 1; transform: scale(1); }
+        .particle-text.hide { opacity: 0; transform: scale(0.5); filter: blur(15px); }
+
+        /* --- 5. NÚT BẤM START --- */
+        #start-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 999;
+            display: flex; justify-content: center; align-items: center; flex-direction: column; cursor: pointer;
+        }
+        .btn-play {
+            padding: 25px 50px; 
+            background: linear-gradient(90deg, #ff0000, #ffcc00); 
+            color: #fff; border-radius: 60px; font-size: 2.5rem; font-weight: bold; border: 3px solid #fff;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.8); animation: pulse 1.2s infinite; font-family: 'Dancing Script', cursive;
+        }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .title { font-size: 3rem; text-align: center; }
+            .time-box { width: 90px; height: 100px; }
+            .time-val { font-size: 3rem; }
+            .particle-text { font-size: 3.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tet-decor-top"></div>
+    <div class="tet-decor-bottom"></div>
+
+    <div id="start-overlay" onclick="startExperience()">
+        <div class="btn-play">🧨 KHAI XUÂN 2026 🧨</div>
+        <p style="color:#ffd700; margin-top:20px; font-size: 1.2rem;">(Chạm để mở nhạc & Đếm ngược)</p>
+    </div>
+
+    <div id="countdown-section">
+        <h1 class="title">Xuân Ất Tỵ 2026</h1>
+        <div class="timer-container">
+            <div class="time-box">
+                <span class="time-val">00</span>
+                <span class="time-label">Ngày</span>
+            </div>
+            <div class="time-box">
+                <span class="time-val">00</span>
+                <span class="time-label">Giờ</span>
+            </div>
+            <div class="time-box">
+                <span class="time-val" id="seconds-display">08</span>
+                <span class="time-label">Giây</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="celebration-section">
+        <canvas id="canvas"></canvas>
+        <div id="text-overlay">
+            <div id="msg-happy" class="particle-text color-mix">Happy New Year</div>
+            
+            <div id="msg-chucmung" class="particle-text color-white" style="top: 35%;">CHÚC MỪNG</div>
+            <div id="msg-nammoi" class="particle-text color-gold" style="top: 55%;">NĂM MỚI 2026</div>
+            
+            <div id="msg-ankhang" class="particle-text color-cyan" style="top: 35%;">AN KHANG</div>
+            <div id="msg-thinhvuong" class="particle-text color-gold" style="top: 55%;">THỊNH VƯỢNG</div>
+        </div>
+    </div>
+
+    <audio id="bg-music" src="./Một Năm Mới Bình An.mp3"></audio>
+
+    <script>
+        const audio = document.getElementById('bg-music');
+        let timeLeft = 8;
+
+        function startExperience() {
+            document.getElementById('start-overlay').style.display = 'none';
+            audio.volume = 1.0;
+            audio.play().catch(e => console.log("Lỗi nhạc:", e));
+
+            const timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('seconds-display').innerText = timeLeft < 10 ? `0${timeLeft}` : timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    triggerCelebration();
+                }
+            }, 1000);
+        }
+
+        function triggerCelebration() {
+            // Hiệu ứng biến mất của đếm ngược (Phóng to và mờ dần)
+            const countdownSec = document.getElementById('countdown-section');
+            countdownSec.style.opacity = 0;
+            countdownSec.style.transform = "scale(1.5)";
+
+            setTimeout(() => {
+                countdownSec.style.display = 'none';
+                document.getElementById('celebration-section').style.display = 'block';
+                
+                initFireworks();
+
+                // Timeline chữ
+                showText('msg-happy');
+                
+                setTimeout(() => {
+                    hideText('msg-happy');
+                    setTimeout(() => showText('msg-chucmung'), 300);
+                    setTimeout(() => showText('msg-nammoi'), 1200);
+                }, 3000);
+
+                setTimeout(() => {
+                    hideText('msg-chucmung');
+                    hideText('msg-nammoi');
+                    setTimeout(() => showText('msg-ankhang'), 300);
+                    setTimeout(() => showText('msg-thinhvuong'), 1200);
+                }, 8000);
+            }, 800);
+        }
+
+        function showText(id) {
+            document.getElementById(id).classList.remove('hide');
+            document.getElementById(id).classList.add('show');
+        }
+        function hideText(id) {
+            document.getElementById(id).classList.remove('show');
+            document.getElementById(id).classList.add('hide');
+        }
+
+        // --- CANVAS PHÁO HOA ---
+        const canvas = document.getElementById("canvas"); 
+        const ctx = canvas.getContext("2d");
+        let cw = window.innerWidth, ch = window.innerHeight; 
+        let fireworks = [], particles = []; 
+        let hue = 120, timerTotal = 12, timerTick = 0; // Tăng tốc độ bắn
+
+        canvas.width = cw; canvas.height = ch;
+
+        function random(min, max) { return Math.random() * (max - min) + min; }
+
+        class Firework { 
+            constructor(sx, sy, tx, ty) { 
+                this.x = sx; this.y = sy; this.sx = sx; this.sy = sy; this.tx = tx; this.ty = ty; 
+                this.distanceToTarget = Math.sqrt(Math.pow(tx - sx, 2) + Math.pow(ty - sy, 2)); 
+                this.distanceTraveled = 0; this.coordinates = []; this.coordinateCount = 3; 
+                while (this.coordinateCount--) { this.coordinates.push([this.x, this.y]); } 
+                this.angle = Math.atan2(ty - sy, tx - sx); this.speed = 2; this.acceleration = 1.05; 
+                this.brightness = random(60, 80); // Tăng độ sáng để nổi trên nền đỏ
+            } 
+            update(index) { 
+                this.coordinates.pop(); this.coordinates.unshift([this.x, this.y]); 
+                this.speed *= this.acceleration; 
+                let vx = Math.cos(this.angle) * this.speed, vy = Math.sin(this.angle) * this.speed; 
+                this.distanceTraveled = Math.sqrt(Math.pow(this.sx - this.x + vx, 2) + Math.pow(this.sy - this.y + vy, 2)); 
+                if (this.distanceTraveled >= this.distanceToTarget) { createParticles(this.tx, this.ty); fireworks.splice(index, 1); } 
+                else { this.x += vx; this.y += vy; } 
+            } 
+            draw() { 
+                ctx.beginPath(); 
+                ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]); 
+                ctx.lineTo(this.x, this.y); 
+                ctx.strokeStyle = 'hsl(' + hue + ', 100%, ' + this.brightness + '%)'; 
+                ctx.stroke(); 
+            } 
+        }
+
+        class Particle { 
+            constructor(x, y) { 
+                this.x = x; this.y = y; this.coordinates = []; this.coordinateCount = 5; 
+                while (this.coordinateCount--) { this.coordinates.push([this.x, this.y]); } 
+                this.angle = random(0, Math.PI * 2); this.speed = random(1, 15); 
+                this.friction = 0.95; this.gravity = 1; this.hue = random(hue - 50, hue + 50); 
+                this.brightness = random(60, 90); this.alpha = 1; this.decay = random(0.01, 0.025); // Hạt lâu tan hơn
+            } 
+            update(index) { 
+                this.coordinates.pop(); this.coordinates.unshift([this.x, this.y]); 
+                this.speed *= this.friction; 
+                this.x += Math.cos(this.angle) * this.speed; this.y += Math.sin(this.angle) * this.speed + this.gravity; 
+                this.alpha -= this.decay; 
+                if (this.alpha <= this.decay) particles.splice(index, 1); 
+            } 
+            draw() { 
+                ctx.beginPath(); 
+                ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]); 
+                ctx.lineTo(this.x, this.y); 
+                ctx.strokeStyle = 'hsla(' + this.hue + ', 100%, ' + this.brightness + '%, ' + this.alpha + ')'; 
+                ctx.stroke(); 
+            } 
+        }
+
+        function createParticles(x, y) { 
+            let particleCount = 120; // Pháo nổ to
+            while (particleCount--) { particles.push(new Particle(x, y)); } 
+        }
+
+        function initFireworks() { 
+            function loop() { 
+                requestAnimationFrame(loop); 
+                hue += 0.5; 
+                // Quan trọng: Xóa background canvas nhưng giữ độ trong suốt để thấy nền đỏ bên dưới
+                ctx.globalCompositeOperation = 'destination-out'; 
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.4)'; // Làm mờ vệt pháo
+                ctx.fillRect(0, 0, cw, ch); 
+                
+                ctx.globalCompositeOperation = 'lighter'; // Chế độ hòa trộn ánh sáng
+                
+                let i = fireworks.length; while (i--) { fireworks[i].draw(); fireworks[i].update(i); } 
+                let j = particles.length; while (j--) { particles[j].draw(); particles[j].update(j); } 
+                
+                if (timerTick >= timerTotal) { 
+                    fireworks.push(new Firework(cw / 2, ch, random(0, cw), random(0, ch / 2.5))); 
+                    timerTick = 0; 
+                } else { timerTick++; } 
+            } 
+            loop(); 
+        }
+
+        window.addEventListener('resize', function() { cw = window.innerWidth; ch = window.innerHeight; canvas.width = cw; canvas.height = ch; });
+    </script>
+</body>
+</html>
